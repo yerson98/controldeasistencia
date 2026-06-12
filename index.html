@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Control de Gestión de Citas Médicas</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">✚</div>
+      <div>
+        <h2>Clínica San Gabriel</h2>
+        <p>Gestión de Citas Médicas</p>
+      </div>
+    </div>
+
+    <nav class="menu">
+      <button class="nav active" data-page="dashboard">Dashboard</button>
+      <button class="nav" data-page="pacientes"> Pacientes</button>
+      <button class="nav" data-page="citas">Citas Médicas</button>
+      <button class="nav" data-page="medicos">Médicos y Turnos</button>
+      <button class="nav" data-page="areas">Áreas Médicas</button>
+      <button class="nav" data-page="reportes">Reportes / Excel</button>
+    </nav>
+
+    <div class="side-card">
+      <strong>Horario de atención</strong>
+      <span>Lunes a sábado</span>
+      <span>8:00 a. m. - 6:00 p. m.</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button id="btnMenu" class="hamburger">☰</button>
+      <div class="search">
+        🔍 <input id="buscar" type="search" placeholder="Buscar paciente, DNI, celular, área, médico o cita..." />
+        <div class="search-results" id="resultadosBusqueda"></div>
+      </div>
+
+      <div class="icons">
+        <button class="bell-btn" id="btnNotificaciones" title="Ver notificaciones">
+          <span id="campana">🔔</span>
+          <span class="notif-count" id="contadorNotificaciones">0</span>
+        </button>
+        <span>✉️</span>
+        <span>👤</span>
+
+        <div class="notif-panel" id="panelNotificaciones">
+          <div class="notif-head">
+            <strong>Notificaciones de citas</strong>
+            <button id="marcarLeidas" type="button">Marcar leídas</button>
+          </div>
+          <div id="listaNotificaciones"></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="content">
+      <section id="dashboard" class="page active">
+        <div class="hero">
+          <div>
+            <span class="pill">Sistema profesional</span>
+            <h1>Control de Gestión de Citas Médicas</h1>
+            <p>Agenda citas, asigna médicos automáticamente por turnos, envía mensajes al paciente, imprime boletas y exporta reportes a Excel.</p>
+          </div>
+          <button class="btn primary" id="demo">↻ Cargar datos de ejemplo</button>
+        </div>
+
+        <div class="cards">
+          <article class="card blue"><div><p>Citas de hoy</p><h2 id="kpiHoy">0</h2></div><span>📅</span></article>
+          <article class="card green"><div><p>Pacientes</p><h2 id="kpiPacientes">0</h2></div><span>👥</span></article>
+          <article class="card orange"><div><p>Citas pendientes</p><h2 id="kpiPendientes">0</h2></div><span>⏳</span></article>
+          <article class="card purple"><div><p>Médicos activos</p><h2 id="kpiMedicos">0</h2></div><span>👨‍⚕️</span></article>
+        </div>
+
+        <div class="grid2">
+          <div class="panel">
+            <div class="panel-head"><h2>Áreas con más citas</h2></div>
+            <div class="bars" id="graficoAreas"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Citas programadas y atendidas</h2></div>
+            <svg id="graficoLineal" class="chart" viewBox="0 0 720 340" preserveAspectRatio="none"></svg>
+            <div class="legend"><span><i class="dot blue-dot"></i>Programadas</span><span><i class="dot green-dot"></i>Atendidas</span></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Próximas citas</h2>
+            <div class="actions">
+              <button class="btn light go" data-go="citas">Nueva cita</button>
+              <button class="btn primary" id="btnDemoTabla">Cargar ejemplo</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Código</th><th>Fecha</th><th>Hora</th><th>Paciente</th><th>Celular</th>
+                  <th>Área</th><th>Médico asignado</th><th>Consultorio</th><th>Estado</th><th>Pago</th><th>Boleta</th>
+                </tr>
+              </thead>
+              <tbody id="tablaDashboard"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="pacientes" class="page">
+        <div class="title"><h1>Pacientes</h1><p>Registro de datos necesarios para reservar citas médicas.</p></div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Registrar / editar paciente</h2><button class="btn light" id="limpiarPaciente">Limpiar</button></div>
+          <form class="form-grid" id="formPaciente">
+            <input type="hidden" id="pacienteId" />
+            <label>DNI<input id="pacienteDni" required maxlength="12" placeholder="Ej. 71234567" /></label>
+            <label>Nombres y apellidos<input id="pacienteNombre" required placeholder="Ej. Juan Pérez Quispe" /></label>
+            <label>Celular<input id="pacienteCelular" required placeholder="Ej. 987654321" /></label>
+            <label>Edad<input id="pacienteEdad" type="number" min="0" max="120" required /></label>
+            <label>Sexo<select id="pacienteSexo" required><option value="">Seleccione</option><option>Femenino</option><option>Masculino</option><option>No especifica</option></select></label>
+            <label>Correo opcional<input id="pacienteCorreo" type="email" placeholder="correo@gmail.com" /></label>
+            <label class="full">Dirección<input id="pacienteDireccion" placeholder="Dirección del paciente" /></label>
+            <button class="btn primary" type="submit">Guardar paciente</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Listado de pacientes</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Código</th><th>DNI</th><th>Paciente</th><th>Celular</th><th>Edad</th><th>Sexo</th><th>Correo</th><th>Dirección</th><th>Acciones</th></tr></thead>
+              <tbody id="tablaPacientes"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="citas" class="page">
+        <div class="title"><h1>Citas Médicas</h1><p>El médico se asigna automáticamente según área, fecha, hora y turno disponible.</p></div>
+
+        <div class="panel patient-panel">
+          <div class="panel-head"><h2>Reservar cita médica</h2><button class="btn light" id="limpiarCita">Limpiar</button></div>
+          <form class="form-grid" id="formCita">
+            <input type="hidden" id="citaId" />
+            <label>Paciente registrado<select id="citaPacienteSelect"></select></label>
+            <label>DNI<input id="citaDni" required /></label>
+            <label>Nombre del paciente<input id="citaPaciente" required /></label>
+            <label>Celular<input id="citaCelular" required /></label>
+            <label>Fecha<input id="citaFecha" type="date" required /></label>
+            <label>Hora<input id="citaHora" type="time" required /></label>
+            <label>Área médica<select id="citaArea" required></select></label>
+            <label>Estado<select id="citaEstado" required><option>Confirmada</option><option>Pendiente</option><option>Atendida</option><option>Cancelada</option></select></label>
+            <label class="full">Motivo de consulta<input id="citaMotivo" placeholder="Ej. control, dolor, evaluación..." /></label>
+
+            <div class="payment-box full">
+              <h3>💳 Datos de pago de la cita</h3>
+              <p>El pago es opcional. Si el paciente no paga, queda como No pagó / Pendiente. Si paga, se registra como Pagó / Pagado.</p>
+            </div>
+
+            <label>
+              Costo del servicio
+              <input id="citaCosto" type="number" min="0" step="0.10" readonly placeholder="Se coloca automático" />
+            </label>
+
+            <label>
+              Estado de pago
+              <select id="citaEstadoPago" required>
+                <option value="Pendiente">No pagó / Pendiente</option>
+                <option value="Pagado">Pagó / Pagado</option>
+                <option value="Exonerado">Exonerado</option>
+              </select>
+            </label>
+
+            <label>
+              Monto pagado
+              <input id="citaMontoPagado" type="number" min="0" step="0.10" placeholder="0.00" />
+            </label>
+
+            <label>
+              Medio de pago
+              <select id="citaMedioPago" required>
+                <option>Pendiente</option>
+                <option>Efectivo</option>
+                <option>Yape</option>
+                <option>Plin</option>
+                <option>Transferencia</option>
+                <option>Tarjeta</option>
+              </select>
+            </label>
+
+            <label>
+              N.° de operación
+              <input id="citaOperacion" placeholder="Ej. 000123456" />
+            </label>
+
+            <label class="full">
+              Cargar voucher
+              <input id="citaVoucher" type="file" accept="image/*,.pdf" />
+            </label>
+
+            <div class="voucher-preview full" id="voucherPreview">No hay voucher cargado.</div>
+
+            <div class="auto full" id="asignacion">Seleccione fecha, hora y área médica para asignar médico automáticamente.</div>
+            <button class="btn success" type="submit">Guardar cita médica</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Historial de citas</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Código</th><th>Fecha</th><th>Hora</th><th>Paciente</th><th>Celular</th>
+                  <th>Área</th><th>Médico</th><th>Consultorio</th><th>Estado</th><th>Pago</th><th>Monto</th><th>Mensaje / Boleta</th><th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tablaCitas"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="medicos" class="page">
+        <div class="title"><h1>Médicos y Turnos</h1><p>Administra los turnos para que la asignación del médico sea automática.</p></div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Registrar / editar turno médico</h2><button class="btn light" id="limpiarTurno">Limpiar</button></div>
+          <form class="form-grid" id="formTurno">
+            <input type="hidden" id="turnoId" />
+            <label>Código médico<input id="medicoCodigo" required placeholder="MED-001" /></label>
+            <label>Nombre del médico<input id="medicoNombre" required placeholder="Dr. Carlos Díaz" /></label>
+            <label>Área médica<select id="medicoArea" required></select></label>
+            <label>Día<select id="medicoDia" required><option value="">Seleccione</option><option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option><option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="0">Domingo</option></select></label>
+            <label>Hora inicio<input id="medicoInicio" type="time" required /></label>
+            <label>Hora fin<input id="medicoFin" type="time" required /></label>
+            <label>Consultorio<input id="medicoConsultorio" required placeholder="Consultorio 101" /></label>
+            <label>Estado<select id="medicoEstado" required><option>Activo</option><option>Inactivo</option></select></label>
+            <button class="btn primary" type="submit">Guardar turno</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Listado de médicos y turnos</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Código</th><th>Médico</th><th>Área</th><th>Día</th><th>Horario</th><th>Consultorio</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <tbody id="tablaTurnos"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="areas" class="page">
+        <div class="title"><h1>Áreas Médicas</h1><p>Registro de especialidades disponibles en la clínica.</p></div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Registrar / editar área médica</h2><button class="btn light" id="limpiarArea">Limpiar</button></div>
+          <form class="form-grid" id="formArea">
+            <input type="hidden" id="areaId" />
+            <label>Código<input id="areaCodigo" required placeholder="ARE-001" /></label>
+            <label>Nombre del área<input id="areaNombre" required placeholder="Medicina General" /></label>
+            <label>Consultorio base<input id="areaConsultorio" required placeholder="Consultorio 101" /></label>
+            <label>Piso<input id="areaPiso" required placeholder="Piso 1" /></label>
+            <label>Costo del servicio<input id="areaCosto" type="number" min="0" step="0.10" required placeholder="Ej. 50.00" /></label>
+            <label>Estado<select id="areaEstado" required><option>Activa</option><option>Inactiva</option></select></label>
+            <label class="full">Descripción del servicio<textarea id="areaDescripcion" required placeholder="Describe qué atención ofrece este servicio médico"></textarea></label>
+            <button class="btn primary" type="submit">Guardar área</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Listado de áreas médicas</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Código</th><th>Servicio / Área</th><th>Descripción</th><th>Consultorio base</th><th>Piso</th><th>Costo</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <tbody id="tablaAreas"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="reportes" class="page">
+        <div class="title"><h1>Reportes / Exportar Excel</h1><p>Filtra citas y exporta el reporte para abrirlo en Excel.</p></div>
+
+        <div class="cards">
+          <article class="card blue"><div><p>Total citas</p><h2 id="repTotal">0</h2></div><span>📋</span></article>
+          <article class="card green"><div><p>Atendidas</p><h2 id="repAtendidas">0</h2></div><span>✅</span></article>
+          <article class="card orange"><div><p>Pendientes</p><h2 id="repPendientes">0</h2></div><span>⏳</span></article>
+          <article class="card red"><div><p>Canceladas</p><h2 id="repCanceladas">0</h2></div><span>🚨</span></article>
+          <article class="card purple"><div><p>Pagos recibidos</p><h2 id="repPagos">S/ 0.00</h2></div><span>💳</span></article>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Filtros del reporte</h2></div>
+          <form class="form-grid" id="formReporte">
+            <label>Fecha desde<input type="date" id="repDesde" /></label>
+            <label>Fecha hasta<input type="date" id="repHasta" /></label>
+            <label>Área médica<select id="repArea"></select></label>
+            <label>Médico<select id="repMedico"></select></label>
+            <label>Estado<select id="repEstado"><option value="">Todos</option><option>Confirmada</option><option>Pendiente</option><option>Atendida</option><option>Cancelada</option></select></label>
+            <button class="btn primary" type="submit">Ver reporte</button>
+            <button class="btn success" type="button" id="exportarExcel">Exportar a Excel</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Resultado del reporte</h2></div>
+          <div class="table-wrap">
+            <table id="tablaReporteExcel">
+              <thead>
+                <tr>
+                  <th>Código</th><th>Fecha</th><th>Hora</th><th>Paciente</th><th>DNI</th><th>Celular</th>
+                  <th>Área</th><th>Médico</th><th>Consultorio</th><th>Motivo</th><th>Estado</th><th>Costo</th><th>Estado pago</th><th>Monto pagado</th><th>Medio</th><th>N.° operación</th><th>Voucher</th><th>Registro</th>
+                </tr>
+              </thead>
+              <tbody id="tablaReporte"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Actualizado correctamente</div>
+  <script src="app.js"></script>
+</body>
+</html>
